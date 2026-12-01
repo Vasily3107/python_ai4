@@ -1,5 +1,5 @@
 import huggingface_hub as hf
-hf.login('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')
+hf.login('<READ_HF_KEY_HERE>')
 
 import torch
 from safetensors.torch import save
