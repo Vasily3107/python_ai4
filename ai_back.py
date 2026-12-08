@@ -1,15 +1,27 @@
 import huggingface_hub as hf
-hf.login('<READ_HF_KEY_HERE>')
+hf.login('<TOKEN>')
 
 import torch
 from safetensors.torch import save
 import pandas as pd
 import continuousintelligence as ci
 import fastapi
+from fastapi.middleware.cors import CORSMiddleware
+import io
+import matplotlib.pyplot as plt
+import matplotlib
 
 
-
+matplotlib.use('Agg')
 app = fastapi.FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=['*'],
+    allow_credentials=False,
+    allow_methods=['*'],
+    allow_headers=['*'],
+)
 
 def predict_stocks(filepath: str, horizons: int) -> dict[str, torch.Tensor]:
     if not filepath.endswith('.csv'): filepath += '.csv'
@@ -18,7 +30,11 @@ def predict_stocks(filepath: str, horizons: int) -> dict[str, torch.Tensor]:
     history = torch.tensor(df[features].T.values, dtype=torch.float32)
     model = ci.load_model('ContinuousIntelligence/ci-proto')
     prediction = model.forecast(history, horizon=horizons)
-    return {'history': history, 'prediction': prediction, 'quantiles': model.quantiles}
+    fig = ci.plot_forecast(history, prediction, model.quantiles)
+    features = ['Open', 'High', 'Low', 'Close', 'Adj Close', 'Volume']
+    for i, f in enumerate(features):
+        fig.axes[i].set_title(f, fontdict={'fontsize': 24})
+    return fig
     
 
 
@@ -32,6 +48,10 @@ def get_predictions(
     if horizons < 1:
         raise fastapi.HTTPException(400, 'Horizons can\'t be less than 1')
 
-    tensors = save(predict_stocks(company, horizons))
+    fig = predict_stocks(company, horizons)
 
-    return fastapi.Response(content=tensors, media_type='application/octet-stream')
+    buf = io.BytesIO()
+    fig.savefig(buf, format='png', bbox_inches='tight')
+    plt.close(fig)
+
+    return fastapi.Response(content=buf.getvalue(), media_type='image/png')
