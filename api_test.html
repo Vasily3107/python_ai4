@@ -88,31 +88,32 @@
 </head>
 <body>
 
+    <h1 style="padding-left:30px;margin-top:10px;margin-bottom:0px;">API TESTING</h1>
+
+    <div style="height: 5px; background-color: #AAAAAA; border-radius: 10px; margin-top: 20px; margin-bottom: 20px;"></div>
+
     <div class="container">
 
         <div class="controls">
 
             <div class="field">
-                <label for="company">Company:</label>
-                <select id="company">
-                    <option value="AAPL">AAPL</option>
-                    <option value="MSFT">MSFT</option>
-                    <option value="NVDA">NVDA</option>
-                </select>
+                <label for="horizons">Company:</label>
+                <input id="company"
+                       type="text">
             </div>
 
             <div class="field">
                 <label for="horizons">Horizons:</label>
                 <input id="horizons"
-                       type="number"
-                       min="1"
-                       step="1"
-                       value="30">
+                       type="text">
             </div>
 
             <button id="generateBtn">
-                Generate Image
+                Send API Call
             </button>
+
+            <p id="status"></p>
+            <p id="details"></p>
 
         </div>
 
@@ -133,16 +134,14 @@
         const horizonsEl = document.getElementById("horizons");
         const imageEl = document.getElementById("resultImage");
         const placeholderEl = document.getElementById("placeholder");
+        const statusText = document.getElementById("status");
+        const detailsText = document.getElementById("details");
 
         generateBtn.addEventListener("click", async () => {
 
             const company = companyEl.value;
-            const horizons = Number(horizonsEl.value);
-
-            if (!Number.isInteger(horizons) || horizons <= 0) {
-                alert("Horizons must be greater than 0");
-                return;
-            }
+            const horizons = horizonsEl.value;
+            const btnText = generateBtn.textContent;
 
             try {
 
@@ -151,9 +150,20 @@
 
                 const response = await fetch(`http://127.0.0.1:8000/?company=${company}&horizons=${horizons}`);
 
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
+                let text = "";
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    text += decoder.decode(value, { stream: true });
                 }
+
+                statusText.textContent = `STATUS: ${response.status} ${response.statusText}`;
+                detailsText.textContent = text;
+                if (!response.ok)
+                    return;
+
 
                 const blob = await response.blob();
 
@@ -168,7 +178,7 @@
                 alert("Failed to load image");
             } finally {
                 generateBtn.disabled = false;
-                generateBtn.textContent = "Generate Image";
+                generateBtn.textContent = btnText;
             }
         });
     </script>
