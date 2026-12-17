@@ -1,7 +1,14 @@
-# WEB UPDATE
-Backend передбачає акції вказаної компанії та передає зображення графіку результатів до Frontend, де воно відображаються як HTML компонент
+# API TEST + TOKEN LIMIT FOR USERS
 
-# Приклад: Apple 30 днів
+# LOGIN/REGISTER, TOKEN LIMIT FOR USERS
 
-<img width="736" height="957" alt="demo" src="https://github.com/user-attachments/assets/39209d2c-a57f-4e45-bca1-ff42be7df060" />
+<img width="1011" height="489" alt="Screenshot_3" src="https://github.com/user-attachments/assets/2e96238b-d1ff-4340-bb14-2643a82b351d" />
 
+
+# API TEST (FAIL: INVALID COMPANY INPUT)
+
+<img width="515" height="707" alt="Screenshot_1" src="https://github.com/user-attachments/assets/6aeff179-e198-4a35-b4e4-463eb2785c16" />
+
+# API TEST (FAIL: INVALID HORIZONS INPUT)
+
+<img width="614" height="711" alt="Screenshot_2" src="https://github.com/user-attachments/assets/2a06c3f7-771a-4b86-b672-f25594c9db78" />
